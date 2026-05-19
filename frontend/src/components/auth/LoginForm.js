@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { toast } from 'react-toastify';
-import logo from '../../assets/images/logo.png';
 
 export default function LoginForm({ onToggleForm }) {
   const [formData, setFormData] = useState({
@@ -67,13 +66,13 @@ export default function LoginForm({ onToggleForm }) {
   return (
     <div className="card max-w-md mx-auto font-baloo">
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-bold text-gray-900">Đăng nhập</h2>
+        <h2 className="text-2xl font-bold text-ink">Đăng nhập</h2>
         {/* <p className="text-gray-600 mt-2">Đăng nhập vào tài khoản ChatChit của bạn</p> */}
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="username" className="mb-2 block text-sm font-medium text-ink">
             Tên người dùng
           </label>
           <input
@@ -92,7 +91,7 @@ export default function LoginForm({ onToggleForm }) {
         </div>
 
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="password" className="mb-2 block text-sm font-medium text-ink">
             Mật khẩu
           </label>
           <div className="relative">
@@ -112,9 +111,9 @@ export default function LoginForm({ onToggleForm }) {
               onClick={() => setShowPassword(!showPassword)}
             >
               {showPassword ? (
-                <EyeSlashIcon className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                <EyeSlashIcon className="h-5 w-5 text-ink-muted transition-colors hover:text-ink" />
               ) : (
-                <EyeIcon className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                <EyeIcon className="h-5 w-5 text-ink-muted transition-colors hover:text-ink" />
               )}
             </button>
           </div>
@@ -142,12 +141,12 @@ export default function LoginForm({ onToggleForm }) {
         </button>
 
         <div className="text-center">
-          <p className="text-gray-600">
+          <p className="text-ink-muted">
             Không có tài khoản?{' '}
             <button
               type="button"
               onClick={onToggleForm}
-              className="text-primary-600 hover:text-primary-700 font-medium"
+              className="link"
             >
               Đăng ký
             </button>

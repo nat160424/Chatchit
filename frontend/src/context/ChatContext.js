@@ -6,6 +6,7 @@ import {
   decryptMessage, 
   generateIV
 } from '../utils/crypto';
+import { canDeleteMessage } from '../utils/messageHelpers';
 import { useAuth } from './AuthContext';
 
 const initialState = {
@@ -74,6 +75,11 @@ function chatReducer(state, action) {
       return {
         ...state,
         messages: state.messages.filter(msg => msg.id !== action.payload)
+      };
+    case CHAT_ACTIONS.RESTORE_MESSAGE:
+      return {
+        ...state,
+        messages: [action.payload.message, ...state.messages.slice(action.payload.index)]
       };
     case CHAT_ACTIONS.CLEAR_ERROR:
       return {
@@ -197,7 +203,9 @@ export function ChatProvider({ children }) {
           const decryptedText = decryptMessage(msg.cipher_text, sharedSecret, msg.iv);
           return {
             ...msg,
+            id: msg.id,
             text: decryptedText,
+            timestamp: msg.timestamp,
             created_at: new Date(msg.timestamp * 1000).toISOString(),
             isDecrypted: true
           };
@@ -236,7 +244,7 @@ export function ChatProvider({ children }) {
     try {
       console.log("WS RAW:", event.data);
       const data = JSON.parse(event.data);
-      const { sender_id, receiver_id, cipher_text, timestamp, iv } = data;
+      const { message_id, sender_id, receiver_id, cipher_text, timestamp, iv } = data;
 
       const pkResponse = await userAPI.getPublicKey(sender_id);
       const publicKey = pkResponse.data.data?.public_key;
@@ -246,10 +254,11 @@ export function ChatProvider({ children }) {
       const decryptedText = decryptMessage(cipher_text, sharedSecret, iv);
 
       const newMessage = {
-        id: `${timestamp}${Math.random()}`,
+        id: message_id || `${timestamp}-${sender_id}`,
         text: decryptedText,
         sender_id,
         receiver_id,
+        timestamp,
         created_at: new Date(timestamp * 1000).toISOString(),
         isDecrypted: true
       };
@@ -409,12 +418,18 @@ export function ChatProvider({ children }) {
 
       const response2 = await chatAPI.sendMessage(messageData);
       const timestamp = response2.data.data?.timestamp || Math.floor(Date.now() / 1000);
+      const messageId = response2.data.data?.message_id;
+
+      if (!messageId) {
+        throw new Error('Server did not return message id');
+      }
 
       const newMessage = {
-        id: `${timestamp}${Math.random()}`,
+        id: messageId,
         text: messageText,
         sender_id: user.id,
         receiver_id: receiverID,
+        timestamp,
         created_at: new Date(timestamp * 1000).toISOString(),
         isDecrypted: true
       };
@@ -449,11 +464,26 @@ export function ChatProvider({ children }) {
   }, []);
 
   const deleteMessage = useCallback(async (messageID) => {
+    const target = stateRef.current.messages.find((m) => m.id === messageID);
+    if (target && !canDeleteMessage(target)) {
+      return {
+        success: false,
+        error: 'Chỉ có thể xóa tin nhắn trong vòng 10 phút sau khi gửi',
+      };
+    }
+
+    const messageIndex = stateRef.current.messages.findIndex((m) => m.id === messageID);
+    if (messageIndex === -1) {
+      return { success: false, error: 'Tin nhắn không tồn tại' };
+    }
+
+    dispatch({ type: CHAT_ACTIONS.REMOVE_MESSAGE, payload: messageID });
+
     try {
       await chatAPI.deleteMessage(messageID);
-      dispatch({ type: CHAT_ACTIONS.REMOVE_MESSAGE, payload: messageID });
       return { success: true };
     } catch (error) {
+      dispatch({ type: CHAT_ACTIONS.RESTORE_MESSAGE, payload: { message: target, index: messageIndex } });
       return { success: false, error: error.response?.data?.message || error.message };
     }
   }, []);

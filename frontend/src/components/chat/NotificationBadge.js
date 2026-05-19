@@ -9,40 +9,33 @@ export default function NotificationBadge() {
   }
 
   return (
-    <div className="fixed top-4 right-4 z-50 space-y-2">
+    <div className="fixed right-3 top-16 z-50 max-w-sm space-y-2 sm:right-5 sm:top-20">
       {notifications.slice(-3).map((notification, index) => (
-        <div
+        <button
+          type="button"
           key={`${notification.senderID}-${notification.timestamp}-${index}`}
-          className="bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg max-w-sm"
+          className="w-full rounded-2xl border border-line/60 bg-surface/95 px-4 py-3 text-left shadow-elevated backdrop-blur-md transition-all duration-200 hover:border-accent/40 hover:shadow-card"
           onClick={clearNotifications}
         >
-          <div className="text-sm font-medium">
-            New message from {notification.senderID.substring(0, 8)}...
+          <div className="text-sm font-semibold text-ink">Tin nhắn mới</div>
+          <div className="mt-0.5 text-2xs text-ink-muted">
+            Từ {notification.senderID.substring(0, 8)}…
           </div>
-          <div className="text-xs opacity-90 mt-1">
-            {notification.message.length > 40 
-              ? notification.message.substring(0, 40) + '...' 
-              : notification.message}
+          <div className="mt-2 line-clamp-2 text-sm text-ink-muted">
+            {notification.message.length > 80 ? `${notification.message.substring(0, 80)}…` : notification.message}
           </div>
-          <div className="text-xs opacity-75 mt-1">
-            Click to dismiss
-          </div>
-        </div>
+          <div className="mt-2 text-2xs font-medium text-accent">Nhấn để đóng</div>
+        </button>
       ))}
-      
+
       {notifications.length > 3 && (
-        <div className="bg-gray-500 text-white px-4 py-2 rounded-lg shadow-lg text-center">
-          <div className="text-sm">
-            +{notifications.length - 3} more messages
-          </div>
-          <button 
-            onClick={clearNotifications}
-            className="text-xs underline mt-1"
-          >
-            Clear all
+        <div className="rounded-2xl border border-line bg-elevated px-4 py-3 text-center shadow-card">
+          <div className="text-sm font-medium text-ink">+{notifications.length - 3} tin khác</div>
+          <button type="button" onClick={clearNotifications} className="mt-1 text-xs font-semibold text-accent underline-offset-2 hover:underline">
+            Xóa tất cả
           </button>
         </div>
       )}
     </div>
   );
-} 
+}

@@ -21,6 +21,7 @@ func NewRouter(authUC auth.AuthUsecase, chatUC chat.ChatUsecase, userUC user.Use
 		auth.POST("/pre-login", authHandler.PreLogin)
 		auth.POST("/register", authHandler.Register)
 		auth.POST("/login", authHandler.Login)
+		auth.POST("/logout", authHandler.Logout)
 	}
 
 	chat := api.Group("/chat")

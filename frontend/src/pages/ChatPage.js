@@ -11,40 +11,40 @@ export default function ChatPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="h-screen flex flex-col bg-gradient-to-br from-blue-100 to-blue-300">
+    <div className="flex h-screen flex-col bg-page-gradient transition-colors duration-300">
       <Header onMenuClick={() => setSidebarOpen(true)} />
-      <div className="flex-1 flex overflow-hidden">
-        {/* Desktop Sidebar */}
-        <div className="hidden md:flex w-80">
+      <div className="flex min-h-0 flex-1 overflow-hidden lg:gap-0 lg:p-0">
+        <div className="hidden h-full min-h-0 w-80 shrink-0 md:flex md:pl-3 md:pt-3 md:pb-3 lg:pl-4 lg:pt-4 lg:pb-4">
           <ChatSidebar />
         </div>
-        
-        {/* Mobile Sidebar Overlay */}
+
         {sidebarOpen && (
-          <div className="md:hidden fixed inset-0 z-50 flex">
-            <div 
-              className="flex-1 bg-black bg-opacity-50"
+          <div className="fixed inset-0 z-50 flex md:hidden">
+            <button
+              type="button"
+              aria-label="Đóng danh sách"
+              className="min-h-0 flex-1 bg-overlay/40 backdrop-blur-[2px] transition-opacity"
               onClick={() => setSidebarOpen(false)}
             />
-            <div className="w-80 bg-white/90 backdrop-blur-md">
+            <div className="h-full max-w-[min(100%,20rem)] shadow-elevated">
               <ChatSidebar onClose={() => setSidebarOpen(false)} />
             </div>
           </div>
         )}
-        
-        <div className="flex-1 flex flex-col bg-transparent">
+
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-transparent px-1 pb-1 pt-0 sm:px-2 md:px-3 md:pb-3 md:pt-3 lg:px-4 lg:pb-4 lg:pt-4">
           {error && (
-            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded m-4">
+            <div className="alert-error mx-3 my-3 shrink-0 md:mx-4">
               {error}
             </div>
           )}
-          <div className="flex-1 flex flex-col overflow-hidden">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-line/60 bg-chat/50 shadow-soft backdrop-blur-sm dark:border-line dark:bg-chat/40 lg:rounded-3xl">
             <MessageList />
-        </div>
-          {currentChat && <MessageInput />}
+            {currentChat && <MessageInput />}
+          </div>
         </div>
       </div>
       <NotificationBadge />
     </div>
   );
-} 
+}

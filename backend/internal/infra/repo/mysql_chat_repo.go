@@ -17,9 +17,13 @@ func NewMysqlChatRepo(db *gorm.DB) chat.ChatRepository {
 	return &mysqlChatRepo{db: db}
 }
 
-func (r *mysqlChatRepo) SaveMessage(msg chat.Messages) error {
-	return r.db.Create(&models.Messages{
-		ID:             uuid.New().String(),
+func (r *mysqlChatRepo) SaveMessage(msg chat.Messages) (string, error) {
+	id := msg.ID
+	if id == "" {
+		id = uuid.New().String()
+	}
+	err := r.db.Create(&models.Messages{
+		ID:             id,
 		ConversationID: msg.ConversationID,
 		SenderID:       msg.SenderID,
 		ReceiverID:     msg.ReceiverID,
@@ -27,6 +31,7 @@ func (r *mysqlChatRepo) SaveMessage(msg chat.Messages) error {
 		CipherText:     msg.CipherText,
 		Timestamp:      msg.Timestamp,
 	}).Error
+	return id, err
 }
 
 func (r *mysqlChatRepo) GetOrCreateConversationID(userID1 string, userID2 string) (string, error) {

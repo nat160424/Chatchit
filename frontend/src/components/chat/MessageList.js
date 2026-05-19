@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { useChat } from "../../context/ChatContext";
-import Message from "./Message";
+import { useChat } from '../../context/ChatContext';
+import Message from './Message';
 
 export default function MessageList() {
   const { messages, currentChat, isLoading } = useChat();
@@ -12,10 +12,15 @@ export default function MessageList() {
 
   if (!currentChat) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center h-full bg-gradient-to-br from-blue-100 to-blue-300">
-        <div className="text-center text-ghibli-text">
-          <p className="text-lg font-medium mb-2">Chọn một cuộc trò chuyện</p>
-          <p className="text-sm opacity-75">Chọn một cuộc trò chuyện từ danh sách hoặc bắt đầu một cuộc trò chuyện mới</p>
+      <div className="flex h-full min-h-[12rem] flex-1 flex-col items-center justify-center bg-chat/20 px-6 py-12">
+        <div className="max-w-sm text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-muted shadow-soft ring-1 ring-accent/20">
+            <span className="text-2xl">💬</span>
+          </div>
+          <p className="text-lg font-semibold text-ink">Chọn một cuộc trò chuyện</p>
+          <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+            Chọn từ danh sách bên trái hoặc tìm người dùng để bắt đầu.
+          </p>
         </div>
       </div>
     );
@@ -23,28 +28,28 @@ export default function MessageList() {
 
   if (isLoading) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-ghibli-background">
-        <div className="text-center text-ghibli-text">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-300 mx-auto mb-4"></div>
-          <p>Đang tải tin nhắn...</p>
+      <div className="flex flex-1 items-center justify-center bg-chat/15 px-4 py-12">
+        <div className="text-center">
+          <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-2 border-line border-t-accent" />
+          <p className="text-sm font-medium text-ink-muted">Đang tải tin nhắn...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 flex flex-col overflow-y-auto p-3 md:p-4 bg-gradient-to-br from-blue-100 to-blue-300">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-4 sm:px-5 sm:py-5 lg:px-8 lg:py-6">
       {messages.length === 0 ? (
-        <div className="flex-1 flex items-center justify-center border border-red-500">
-          <div className="text-center">
-            <div className="text-lg text-ghibli-text mb-2">Chưa có tin nhắn</div>
-            <div className="text-sm text-nav-vintage">Gửi tin nhắn để bắt đầu cuộc trò chuyện</div>
+        <div className="flex flex-1 flex-col items-center justify-center py-12">
+          <div className="max-w-xs text-center">
+            <p className="text-lg font-semibold text-ink">Chưa có tin nhắn</p>
+            <p className="mt-2 text-sm text-ink-muted">Gửi tin nhắn để bắt đầu cuộc trò chuyện.</p>
           </div>
         </div>
       ) : (
         <>
           {messages.map((message) => (
-            <Message key={message.id} message={message} currentChat={currentChat} />
+            <Message key={message.id} message={message} />
           ))}
           <div ref={messagesEndRef} />
         </>

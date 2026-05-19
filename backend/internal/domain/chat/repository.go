@@ -1,7 +1,7 @@
 package chat
 
 type ChatRepository interface {
-	SaveMessage(msg Messages) error
+	SaveMessage(msg Messages) (string, error)
 	GetOrCreateConversationID(userID1 string, userID2 string) (string, error)
 	GetMessagesByConversationID(conversationID string) ([]Messages, error)
 	GetConversationHistoryByUserID(userID string) ([]ConversationHistory, error)

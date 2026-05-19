@@ -1,6 +1,7 @@
 package chat
 
 type EncryptedMessage struct {
+	MessageID  string `json:"message_id,omitempty"`
 	SenderID   string `json:"sender_id"`
 	ReceiverID string `json:"receiver_id"`
 	CipherText string `json:"cipher_text"`

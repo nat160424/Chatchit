@@ -176,7 +176,7 @@ func (h *ChatHandler) SendMessage(c *gin.Context) {
 		Timestamp:  time.Now().Unix(),
 	}
 
-	err := h.chatUC.SendMessage(c.Request.Context(), encryptedMsg)
+	messageID, err := h.chatUC.SendMessage(c.Request.Context(), encryptedMsg)
 	if err != nil {
 		log.Printf("SendMessage: Failed to send message: %v", err)
 		c.JSON(http.StatusInternalServerError, dto.Response{
@@ -191,7 +191,7 @@ func (h *ChatHandler) SendMessage(c *gin.Context) {
 		Code:    http.StatusOK,
 		Message: "Message sent successfully",
 		Data: gin.H{
-			"message_id": time.Now().Unix(), // Simple message ID for now
+			"message_id": messageID,
 			"timestamp":  encryptedMsg.Timestamp,
 		},
 	})
@@ -261,6 +261,8 @@ func (h *ChatHandler) DeleteMessage(c *gin.Context) {
 			statusCode = http.StatusNotFound
 		} else if err.Error() == "user is not authorized to delete this message" {
 			statusCode = http.StatusForbidden
+		} else if err.Error() == "message can only be deleted within 10 minutes of sending" {
+			statusCode = http.StatusBadRequest
 		}
 		
 		c.JSON(statusCode, dto.Response{

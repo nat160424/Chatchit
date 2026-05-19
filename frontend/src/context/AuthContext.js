@@ -200,6 +200,7 @@ export function AuthProvider({ children }) {
       localStorage.removeItem('user');
       sessionStorage.removeItem('privateKey');
       dispatch({ type: AUTH_ACTIONS.LOGOUT });
+      window.location.assign('/auth');
     }
   };
 

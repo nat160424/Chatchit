@@ -4,10 +4,13 @@ import (
 	"context"
 	"errors"
 	"log"
+	"time"
 
 	"github.com/phuongaz/chatchat/internal/domain/chat"
 	"github.com/phuongaz/chatchat/internal/infra/repo"
 )
+
+const messageDeleteWindow = 10 * time.Minute
 
 type chatUsecase struct {
 	chatRepo chat.ChatRepository
@@ -18,22 +21,25 @@ func (s *chatUsecase) HandleMessage(ctx context.Context, msg chat.EncryptedMessa
 	return nil
 }
 
-func (s *chatUsecase) SendMessage(ctx context.Context, msg chat.EncryptedMessage) error {
+func (s *chatUsecase) SendMessage(ctx context.Context, msg chat.EncryptedMessage) (string, error) {
 	conversationID, err := s.chatRepo.GetOrCreateConversationID(msg.SenderID, msg.ReceiverID)
 	if err != nil {
-		return err
+		return "", err
 	}
 
-	if err := s.chatRepo.SaveMessage(chat.Messages{
+	messageID, err := s.chatRepo.SaveMessage(chat.Messages{
 		ConversationID: conversationID,
 		SenderID:       msg.SenderID,
 		ReceiverID:     msg.ReceiverID,
 		IV:             msg.IV,
 		CipherText:     msg.CipherText,
 		Timestamp:      msg.Timestamp,
-	}); err != nil {
-		return err
+	})
+	if err != nil {
+		return "", err
 	}
+
+	msg.MessageID = messageID
 
 	// Push real-time message via WebSocket if receiver is online.
 	// Uses thread-safe WriteJSON to prevent concurrent write panics.
@@ -41,7 +47,7 @@ func (s *chatUsecase) SendMessage(ctx context.Context, msg chat.EncryptedMessage
 		log.Printf("WS push to %s failed (offline or error): %v", msg.ReceiverID, err)
 	}
 
-	return nil
+	return messageID, nil
 }
 
 func (s *chatUsecase) GetChatList(ctx context.Context, userID string) ([]chat.ChatListItem, error) {
@@ -140,6 +146,12 @@ func (s *chatUsecase) DeleteMessage(ctx context.Context, messageID string, userI
 	// Only the sender can delete the message
 	if message.SenderID != userID {
 		return errors.New("user is not authorized to delete this message")
+	}
+
+	// Only allow deletion within 10 minutes of sending
+	sentAt := time.Unix(message.Timestamp, 0)
+	if time.Since(sentAt) > messageDeleteWindow {
+		return errors.New("message can only be deleted within 10 minutes of sending")
 	}
 
 	// Delete the message

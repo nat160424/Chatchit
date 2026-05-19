@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
-	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/websocket"
@@ -64,17 +63,19 @@ func (h *WebSocketHandler) HandleMessage(c *gin.Context) {
 			continue
 		}
 
-		if err := h.chatUC.SendMessage(c.Request.Context(), encryptedMsg); err != nil {
+		messageID, err := h.chatUC.SendMessage(c.Request.Context(), encryptedMsg)
+		if err != nil {
 			log.Printf("WS: SendMessage error for user %s: %v", user.ID, err)
 			break
 		}
 
 		wsMsg := map[string]interface{}{
+			"message_id":  messageID,
 			"sender_id":   encryptedMsg.SenderID,
 			"receiver_id": encryptedMsg.ReceiverID,
 			"cipher_text": encryptedMsg.CipherText,
 			"iv":          encryptedMsg.IV,
-			"timestamp":   time.Now().Unix(),
+			"timestamp":   encryptedMsg.Timestamp,
 		}
 
 		// gửi cho người nhận
